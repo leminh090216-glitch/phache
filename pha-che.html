@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quầy pha chế</title>
+<meta name="claude:search" content="Một trò chơi pha chế đồ uống thư giãn tại quầy cà phê, không tính giờ, không có khách. Người chơi chọn trà, cà phê, kem phủ, topping, đường và đá để tạo ly theo ý thích, ly bên trái thay đổi màu và lớp theo từng lựa chọn. Mỗi ly được chấm điểm theo độ hợp nguyên liệu, mức ngọt và cách dùng đá, có bộ sưu tập công thức nổi tiếng như cà phê muối, bạc xỉu, trà sữa trân châu để mở khóa. Có hồ sơ hương vị, khuấy đều, gợi ý ngẫu nhiên và lưu vào menu riêng. Giống game mô phỏng quán cà phê hoặc trà sữa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bar:#3a2116;--bar2:#2a170f;--bg:light-dark(#f7ecdd,#1f140e);--panel:light-dark(#fffaf3,#2b1d15);
+--ink:light-dark(#2b1a11,#f5e8d6);--mute:light-dark(#7a5f4c,#c2a88f);--line:light-dark(#ead8c2,#4a3326);
+--acc:#ff7a3d;--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.05;margin:0}
+body{overflow:hidden}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;height:100dvh}
+
+/* ---- left: bar counter ---- */
+#stage{background:radial-gradient(120% 70% at 50% 18%,#6b3d26 0%,var(--bar) 55%,var(--bar2) 100%);color:#f6e7d3;
+padding:16px clamp(12px,3vw,32px);display:flex;flex-direction:column;gap:12px;position:relative;overflow-x:hidden;overflow-y:auto;height:100%}
+#stage header{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#stage h1{font-size:clamp(26px,3.6vw,40px);color:#fff4e4}
+#stage header p{margin:0;color:#d9bfa4;font-size:13px}
+@media(max-width:640px){#stage header p{display:none}}
+.lamp{position:absolute;left:50%;top:-40px;width:420px;height:420px;transform:translateX(-50%);
+background:radial-gradient(closest-side,rgba(255,206,140,.22),transparent);pointer-events:none}
+#scene{flex:1 1 auto;min-height:230px;position:relative}
+.counter{position:absolute;left:-40px;right:-40px;bottom:0;height:34px;background:linear-gradient(#8a5636,#5c3420);border-top:4px solid #a86c45}
+.cupwrap{position:absolute;left:50%;bottom:22px;width:220px;height:300px;z-index:1;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--k,1))}
+.shadow{position:absolute;left:18%;right:18%;bottom:-10px;height:18px;border-radius:50%;background:rgba(0,0,0,.35)}
+.glass{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,87% 100%,13% 100%);
+background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.04) 40%,rgba(255,255,255,.14));overflow:hidden}
+.rim{position:absolute;left:-4px;right:-4px;top:-6px;height:12px;border-radius:50%;border:3px solid rgba(255,255,255,.45);z-index:4}
+.shine{position:absolute;left:10%;top:6%;width:8%;bottom:10%;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));border-radius:20px;z-index:5;transform:skewX(-6deg)}
+.base-edge{position:absolute;left:13%;right:13%;bottom:-3px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);z-index:5}
+.ly{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .7s cubic-bezier(.3,.8,.3,1),bottom .7s cubic-bezier(.3,.8,.3,1),background-color .6s}
+.ly.frost{background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.3) 1.5px,transparent 2px);background-size:9px 9px,13px 13px;background-position:0 0,4px 6px}
+.ly.soft::after{content:"";position:absolute;left:0;right:0;top:-8px;height:16px;background:inherit;filter:blur(5px)}
+.cream{border-radius:14px 18px 0 0/10px 10px 0 0}
+.ice{position:absolute;width:44px;height:40px;border-radius:9px;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55);
+box-shadow:inset -6px -6px 0 rgba(255,255,255,.12);transition:opacity .5s,transform .7s;z-index:2}
+.bit{position:absolute;border-radius:50%;z-index:2;transition:opacity .5s}
+.pearl{width:18px;height:18px;background:radial-gradient(circle at 35% 30%,#6a4636,#1d0f09 70%)}
+.jelly{width:20px;height:20px;border-radius:4px;background:rgba(70,35,18,.85);box-shadow:inset 3px 3px 0 rgba(255,255,255,.18)}
+.peach{width:34px;height:20px;border-radius:30px 30px 6px 6px;background:linear-gradient(#ffb36b,#f07c3a);box-shadow:inset 0 3px 0 rgba(255,230,190,.6)}
+.lemon{width:64px;height:64px;background:radial-gradient(circle,#fbf3a6 0 46%,#f1e27a 47% 58%,#d7c63a 59% 70%,#9fb13a 71%);opacity:.92;z-index:3}
+.dust{width:4px;height:4px;background:#4a2614}
+.honey{position:absolute;left:8%;right:8%;height:10px;border-radius:10px;background:rgba(255,190,40,.75);z-index:2}
+.dome{position:absolute;left:12%;right:12%;bottom:100%;height:0;border-radius:50% 50% 8px 8px/90% 90% 8px 8px;background:radial-gradient(circle at 40% 30%,#fff,#f4ece0);z-index:3;transition:height .6s;margin-bottom:-6px}
+.dome::before{content:"";position:absolute;left:28%;right:28%;top:-22%;height:45%;border-radius:50% 50% 30% 30%;background:inherit}
+.straw{position:absolute;width:14px;height:330px;left:58%;bottom:30px;transform:rotate(9deg);transform-origin:bottom;z-index:3;
+background:repeating-linear-gradient(170deg,#ff7a3d 0 14px,#fff1e1 14px 26px);border-radius:6px;transition:opacity .4s}
+.straw.fat{width:22px}
+.steam{position:absolute;left:50%;bottom:100%;width:120px;height:110px;transform:translateX(-50%);z-index:3;pointer-events:none}
+.steam i{position:absolute;bottom:0;width:14px;height:70px;border-radius:50%;border-left:4px solid rgba(255,255,255,.35);animation:rise 3s infinite ease-in-out}
+.steam i:nth-child(1){left:28%}.steam i:nth-child(2){left:48%;animation-delay:1s}.steam i:nth-child(3){left:68%;animation-delay:2s}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scaleX(1)}40%{opacity:1}100%{opacity:0;transform:translateY(-40px) scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){.ly,.ice,.dome,.straw{transition:none}.steam i{animation:none;opacity:.6}}
+.empty-hint[hidden],.steam[hidden]{display:none}
+.empty-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:rgba(255,240,220,.55);font-size:14px;padding:0 40px;z-index:6}
+
+#ticket{flex:none;background:#fff8ee;color:#2b1a11;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);position:relative;z-index:2}
+#dname{font-size:clamp(20px,2.4vw,30px);color:#2b1a11}
+#drecipe{margin:4px 0 8px;color:#6d5442;font-size:13px}
+.flav{display:grid;grid-template-columns:auto minmax(0,1fr) 2.2em;gap:4px 10px;align-items:center;font-size:13px}
+.flav .t{height:8px;border-radius:8px;background:#efe1cf;overflow:hidden}
+.flav .t b{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .6s}
+.flav span:last-child{text-align:right;color:#8b705b}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #e3cdb4;background:#fff;font-weight:600;font-size:15px}
+.btn:hover{border-color:#c9a888}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ---- right: options ---- */
+#bar{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px clamp(12px,2.5vw,28px) 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:1200px){.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.tab{min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;line-height:1.15;text-align:center}
+.tab[aria-selected=true]{background:var(--bar);border-color:var(--bar);color:#fff4e4}
+:root[data-theme=dark] .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc)}}
+.tab i{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;display:inline-grid;place-items:center;padding:0 5px}
+.tab i:empty{display:none}
+.panes{flex:1;overflow-y:auto;padding:16px clamp(12px,2.5vw,28px) 24px}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.grp[hidden]{display:none}
+@media(max-width:560px){.grp{padding:12px}.chips .chip{width:100%}}
+.grp h2{font-size:24px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp h2 small{font:500 13px "Be Vietnam Pro",sans-serif;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 16px 6px 8px;border-radius:999px;border:2px solid var(--line);background:transparent;font-size:15px;font-weight:500;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--mute)}
+.chip .sw{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.6)}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg .chip{padding:6px 16px}
+.sub{font-size:14px;color:var(--mute);margin:12px 0 0}
+#saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.card{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 10px;background:transparent;text-align:left;position:relative}
+.mini{flex:none;width:26px;height:38px;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);background:var(--g)}
+.card b{display:block;font-size:14px;line-height:1.25;font-weight:600}
+.card .x{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:18px;border-radius:50%}
+.card .open{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;flex:1;padding-right:24px}
+.card .open:focus-visible{outline:3px solid var(--acc)}
+#badge{position:absolute;top:4px;right:0;z-index:7;width:96px;padding:10px 6px 8px;border-radius:18px;border:0;background:#fff8ee;color:#2b1a11;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:rotate(4deg);line-height:1.1}
+#badge[hidden]{display:none}
+#badge b{display:block;font:800 36px/1 "Baloo 2",sans-serif;color:var(--acc)}
+#badge small{display:block;font-size:12px;color:#7a5f4c;margin-top:2px}
+#badge span{display:block;font-size:13px;letter-spacing:1px;color:#e0a100}
+#badge em{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:4px;color:#3a2116}
+#badge.sig{background:#ffefe0;outline:3px solid var(--acc)}
+.big{display:flex;align-items:center;gap:16px;margin-top:10px}
+.big b{font:800 56px/1 "Baloo 2",sans-serif;color:var(--acc)}
+.big p{margin:0;font-size:15px}
+.big span{color:#e0a100;letter-spacing:2px}
+.notes{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.notes li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.notes li i{font-style:normal;font-weight:700;min-width:3em;text-align:right}
+.notes .up i{color:#2e9a62}.notes .dn i{color:#d0463b}
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+.sigc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.sigc b{font-size:15px}.sigc span{color:var(--mute);font-size:13px}
+.sigc.got{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sigc button{align-self:start;min-height:36px;margin-top:4px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:transparent;font-size:13px;font-weight:600}
+.src{font-size:13px;color:var(--mute);margin-top:14px}.src a{color:inherit}
+.card .pt{display:block;font-size:12px;color:var(--acc);font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:#2b1a11;color:#fff4e4;padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .35s;z-index:9}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+  <section id="stage">
+    <div class="lamp"></div>
+    <header><h1>Quầy pha chế</h1><p>Không giờ giấc, không khách — chỉ ly của bạn.</p></header>
+    <div id="scene">
+      <div class="counter"></div>
+      <button id="badge" hidden title="Xem chi tiết điểm"><b id="bs">0</b><small>/100 điểm</small><span id="bst"></span><em id="br"></em></button>
+      <div class="cupwrap" id="cup">
+        <div class="shadow"></div>
+        <div class="steam" id="steam" hidden><i></i><i></i><i></i></div>
+        <div class="straw" id="straw"></div>
+        <div class="dome" id="dome"></div>
+        <div class="glass" id="glass"></div>
+        <div class="rim"></div><div class="shine"></div><div class="base-edge"></div>
+        <div class="empty-hint" id="hint">Ly đang trống. Chọn một loại trà hoặc cà phê bên cạnh để bắt đầu rót.</div>
+      </div>
+    </div>
+    <div id="ticket">
+      <h2 id="dname">Ly của bạn</h2>
+      <p id="drecipe">Chưa có gì trong ly.</p>
+      <div class="flav" id="flav"></div>
+      <div class="acts">
+        <button class="btn main" id="save">Lưu vào menu</button>
+        <button class="btn" id="stir">Khuấy đều</button>
+        <button class="btn" id="undo">Hoàn tác</button>
+        <button class="btn" id="rand">Ngẫu nhiên</button>
+        <button class="btn" id="reset">Ly mới</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="bar">
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="tra" id="t-tra">Trà<i></i></button>
+      <button class="tab" role="tab" data-tab="cafe" id="t-cafe">Cà phê<i></i></button>
+      <button class="tab" role="tab" data-tab="kem" id="t-kem">Kem phủ<i></i></button>
+      <button class="tab" role="tab" data-tab="add" id="t-add">Thêm<i></i></button>
+      <button class="tab" role="tab" data-tab="ice" id="t-ice">Đá<i></i></button>
+      <button class="tab" role="tab" data-tab="menu" id="t-menu">Menu<i></i></button>
+      <button class="tab" role="tab" data-tab="diem" id="t-diem">Điểm<i></i></button>
+    </nav>
+    <div class="panes">
+    <div class="grp" data-pane="tra"><h2>Trà <small>chọn một nền</small></h2><div class="chips" id="g-tra"></div></div>
+    <div class="grp" data-pane="cafe"><h2>Cà phê <small>chọn một nền</small></h2><div class="chips" id="g-cafe"></div></div>
+    <div class="grp" data-pane="kem"><h2>Kem phủ <small>chọn nhiều tầng</small></h2><div class="chips" id="g-kem"></div></div>
+    <div class="grp" data-pane="add"><h2>Thêm vào ly <small>tùy thích</small></h2><div class="chips" id="g-add"></div>
+      <p class="sub">Mức đường</p><div class="seg" id="g-sugar"></div></div>
+    <div class="grp" data-pane="ice"><h2>Đá <small>hoặc xay nhuyễn</small></h2><div class="seg" id="g-ice"></div></div>
+    <div class="grp" data-pane="menu"><h2>Menu của tôi <small id="cnt"></small></h2><div id="saved"></div></div>
+    <div class="grp" data-pane="diem"><h2>Chấm điểm ly này</h2><div id="sc"></div>
+      <h2 style="margin-top:22px">Công thức nổi tiếng <small id="sigcnt"></small></h2>
+      <p class="sub" style="margin-top:4px">Pha đúng một công thức được cộng 15 điểm và mở khóa món đó.</p>
+      <div class="sigs" id="sigs"></div>
+      <p class="src">Điểm tính theo độ hợp giữa các nguyên liệu, mức ngọt và cách dùng đá của từng món, dựa trên công thức phổ biến từ:
+      <span id="srcs"></span>. Đây là gợi ý vui, không phải điểm chuẩn — khẩu vị của bạn vẫn là nhất.</p></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const BASES=[
+ {id:'chanh',g:'tra',n:'Trà chanh',c:'#e9b84c',bit:15,caf:30,fr:90},
+ {id:'dao',g:'tra',n:'Trà đào',c:'#f2a25e',bit:10,caf:30,fr:80},
+ {id:'nhai',g:'tra',n:'Trà nhài',c:'#d8c675',bit:20,caf:35,fr:85},
+ {id:'hong',g:'tra',n:'Hồng trà',c:'#a9441f',bit:35,caf:45,fr:55},
+ {id:'phuckien',g:'tra',n:'Trà Phúc Kiến',c:'#b97630',bit:40,caf:45,fr:60},
+ {id:'den',g:'cafe',n:'Cà phê đen',c:'#2a170e',bit:90,caf:95,fr:10},
+ {id:'espresso',g:'cafe',n:'Espresso',c:'#3b2215',bit:85,caf:90,fr:10,crema:'#b9773f'},
+ {id:'latte',g:'cafe',n:'Latte',c:'#c8a07a',bit:30,caf:60,fr:20,cr:35},
+ {id:'cappu',g:'cafe',n:'Cappuccino',c:'#a77c56',bit:45,caf:65,fr:15,cr:30,foam:'#efe3d2'},
+ {id:'mocha',g:'cafe',n:'Mocha',c:'#6b4130',bit:45,caf:60,fr:10,cr:25,sw:15},
+ {id:'cacao',g:'cafe',n:'Cacao',c:'#5a3222',bit:40,caf:15,fr:10,cr:20,sw:10}
+];
+const CREAMS=[
+ {id:'whip',n:'Kem whipping',c:'#fffaf2'},
+ {id:'muoi',n:'Kem muối',c:'#efdcbc'},
+ {id:'phomai',n:'Kem phô mai',c:'#f6d98a'},
+ {id:'com',n:'Kem cốm',c:'#b9cf6c'}
+];
+const ADDS=[
+ {id:'suadac',n:'Sữa đặc',c:'#f3e5c9'},
+ {id:'suatuoi',n:'Sữa tươi',c:'#fbf6ee'},
+ {id:'tranchau',n:'Trân châu đen',c:'#2a140b'},
+ {id:'thach',n:'Thạch cà phê',c:'#5b2f18'},
+ {id:'daomieng',n:'Đào miếng',c:'#f6974b'},
+ {id:'latchanh',n:'Lát chanh',c:'#e6db5a'},
+ {id:'matong',n:'Mật ong',c:'#f2b52b'},
+ {id:'botcacao',n:'Rắc bột cacao',c:'#5a2e18'}
+];
+const SUGAR=[0,30,50,70,100];
+const ICE=[{id:'none',n:'Không đá (nóng)'},{id:'it',n:'Ít đá'},{id:'nhieu',n:'Nhiều đá'},{id:'xay',n:'Đá xay'}];
+
+/* ----- chấm điểm: dựa trên công thức phổ biến ----- */
+const PK=['suadac','suatuoi','tranchau','thach','daomieng','latchanh','matong','botcacao','whip','muoi','phomai','com'];
+const PAIR={ // độ hợp của từng thứ với nền, theo thứ tự PK
+ chanh:   [-15,-15,-4,-6,2,10,8,-12,-8,-6,-6,-8],
+ dao:     [-8,-4,0,-4,12,5,4,-12,2,0,4,-6],
+ nhai:    [4,8,8,3,4,4,5,-8,2,4,10,6],
+ hong:    [6,10,10,5,3,4,4,-2,3,6,8,5],
+ phuckien:[4,9,8,4,5,2,5,-6,2,6,10,6],
+ den:     [12,4,-4,5,-12,-15,0,3,3,12,2,6],
+ espresso:[2,3,-8,2,-12,-8,2,2,2,5,-2,-2],
+ latte:   [2,6,3,6,-10,-15,5,5,4,6,2,6],
+ cappu:   [0,4,-6,0,-12,-15,3,10,-2,3,-3,0],
+ mocha:   [3,6,2,5,-10,-15,0,6,12,5,-2,0],
+ cacao:   [8,10,5,3,-8,-15,2,5,10,8,0,2]
+};
+const SUGAR_OK={chanh:[50,80],dao:[50,80],nhai:[30,60],hong:[40,70],phuckien:[30,60],den:[0,45],espresso:[0,10],latte:[0,40],cappu:[0,30],mocha:[30,60],cacao:[40,75]};
+const ICE_FIT={ // none,it,nhieu,xay
+ chanh:[-12,4,8,4],dao:[-12,4,8,4],nhai:[0,5,5,0],hong:[0,5,5,0],phuckien:[0,5,5,0],
+ den:[3,5,6,2],espresso:[8,0,-6,-8],latte:[4,5,4,4],cappu:[8,-2,-6,-8],mocha:[3,4,3,8],cacao:[6,5,3,5]};
+const ICEK=['none','it','nhieu','xay'];
+const TEA3=['hong','nhai','phuckien'];
+const SIGS=[ // công thức kinh điển: [tên, mô tả, điều kiện, ly mẫu]
+ {n:'Bạc xỉu',d:'Cà phê đen, nhiều sữa đặc và sữa tươi, có đá',
+  f:(b,A,C,s)=>b==='den'&&A('suadac')&&A('suatuoi')&&s.ice!=='xay',p:{base:'den',adds:['suadac','suatuoi'],creams:[],sugar:0,ice:'nhieu'}},
+ {n:'Cà phê muối',d:'Cà phê đen, sữa đặc, phủ kem muối',
+  f:(b,A,C,s)=>b==='den'&&A('suadac')&&C('muoi')&&s.ice!=='xay',p:{base:'den',adds:['suadac'],creams:['muoi'],sugar:0,ice:'it'}},
+ {n:'Cà phê sữa đá',d:'Cà phê đen pha phin với sữa đặc, đá',
+  f:(b,A,C,s)=>b==='den'&&A('suadac')&&!s.creams.length&&/it|nhieu/.test(s.ice),p:{base:'den',adds:['suadac'],creams:[],sugar:0,ice:'nhieu'}},
+ {n:'Cà phê cốm',d:'Cà phê đen hoặc latte, phủ kem cốm',
+  f:(b,A,C)=>(b==='den'||b==='latte')&&C('com'),p:{base:'den',adds:['suadac'],creams:['com'],sugar:0,ice:'it'}},
+ {n:'Espresso nguyên bản',d:'Espresso nóng, không đá, không thêm gì',
+  f:(b,A,C,s)=>b==='espresso'&&s.ice==='none'&&!s.adds.length&&!s.creams.length&&s.sugar<=30,p:{base:'espresso',adds:[],creams:[],sugar:0,ice:'none'}},
+ {n:'Cappuccino nóng',d:'Cappuccino nóng, có thể rắc bột cacao',
+  f:(b,A,C,s)=>b==='cappu'&&s.ice==='none'&&!s.creams.length&&s.adds.every(x=>x==='botcacao'),p:{base:'cappu',adds:['botcacao'],creams:[],sugar:0,ice:'none'}},
+ {n:'Latte đá',d:'Latte với đá, ít hoặc không đường',
+  f:(b,A,C,s)=>b==='latte'&&/it|nhieu/.test(s.ice)&&s.sugar<=50,p:{base:'latte',adds:[],creams:[],sugar:30,ice:'nhieu'}},
+ {n:'Mocha đá xay kem',d:'Mocha xay với đá, phủ kem whipping',
+  f:(b,A,C,s)=>b==='mocha'&&C('whip')&&s.ice==='xay',p:{base:'mocha',adds:['botcacao'],creams:['whip'],sugar:50,ice:'xay'}},
+ {n:'Cacao sữa',d:'Cacao với sữa tươi hoặc sữa đặc',
+  f:(b,A,C)=>b==='cacao'&&(A('suatuoi')||A('suadac')),p:{base:'cacao',adds:['suatuoi'],creams:[],sugar:50,ice:'none'}},
+ {n:'Trà chanh',d:'Trà chanh thêm lát chanh tươi, nhiều đá, không sữa',
+  f:(b,A,C,s)=>b==='chanh'&&A('latchanh')&&!A('suatuoi')&&!A('suadac')&&s.ice!=='none',p:{base:'chanh',adds:['latchanh','matong'],creams:[],sugar:70,ice:'nhieu'}},
+ {n:'Trà đào miếng',d:'Trà đào có đào miếng, nhiều đá',
+  f:(b,A,C,s)=>b==='dao'&&A('daomieng')&&s.ice!=='none',p:{base:'dao',adds:['daomieng','latchanh'],creams:[],sugar:70,ice:'nhieu'}},
+ {n:'Trà sữa phô mai',d:'Trà nhài, Phúc Kiến hoặc hồng trà phủ kem phô mai',
+  f:(b,A,C)=>TEA3.includes(b)&&C('phomai'),p:{base:'phuckien',adds:['suatuoi'],creams:['phomai'],sugar:50,ice:'it'}},
+ {n:'Trà sữa kem cốm',d:'Trà sữa phủ kem cốm',f:(b,A,C)=>TEA3.includes(b)&&(A('suatuoi')||A('suadac'))&&C('com'),p:{base:'nhai',adds:['suatuoi'],creams:['com'],sugar:50,ice:'it'}},
+ {n:'Trà sữa trân châu',d:'Hồng trà, trà nhài hoặc Phúc Kiến với sữa và trân châu đen',
+  f:(b,A)=>['hong','nhai','phuckien'].includes(b)&&(A('suatuoi')||A('suadac'))&&A('tranchau'),p:{base:'hong',adds:['suatuoi','tranchau'],creams:[],sugar:70,ice:'it'}}
+];
+const SRC=[
+ ['Cà phê muối – VinWonders','https://vinwonders.com/vi/wonderpedia/news/ca-phe-muoi/'],
+ ['Bạc xỉu – Điện máy XANH','https://www.dienmayxanh.com/vao-bep/cach-pha-ca-phe-bac-xiu-nong-12874'],
+ ['Kem muối – FPT Shop','https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-kem-muoi-158078'],
+ ['Trà đào – Hoàng Hà','https://hoanghamobile.com/tin-tuc/cach-lam-tra-dao'],
+ ['Các loại trà sữa – Điện máy XANH','https://www.dienmayxanh.com/vao-bep/menu-cac-loai-tra-sua-hot-noi-dinh-dam-hien-nay-va-cong-thuc-23569'],
+ ['Cappuccino vs latte – Nespresso','https://www.nespresso.com/uk/en/articles/cappuccino-vs-latte'],
+ ['Các món espresso – Seattle Coffee Gear','https://www.seattlecoffeegear.com/blogs/learning-center/espresso-drinks-guide']
+];
+
+function score(st){
+  const b=BASES.find(x=>x.id===st.base),A=id=>st.adds.includes(id),C=id=>st.creams.includes(id),N=[];
+  const nm=id=>(ADDS.find(a=>a.id===id)||CREAMS.find(c=>c.id===id)).n;
+  if(!b){if(!st.adds.length&&!st.creams.length)return null;return {s:20,sig:null,N:[[-40,'Chưa có nền trà hoặc cà phê']]}}
+  let s=60;
+  // độ ngọt (sữa đặc và mật ong cũng tính là ngọt)
+  const eff=st.sugar+(A('suadac')?35:0)+(A('matong')?15:0)+(b.sw||0);
+  const [lo,hi]=SUGAR_OK[b.id];
+  if(eff>=lo&&eff<=hi){s+=8;N.push([8,'Độ ngọt vừa vặn'])}
+  else{const d=Math.round(Math.min(20,(eff<lo?lo-eff:eff-hi)*.4));s-=d;N.push([-d,eff<lo?'Hơi nhạt, thêm chút đường':'Ngọt quá, nên giảm đường'])}
+  // đá
+  const iv=ICE_FIT[b.id][ICEK.indexOf(st.ice)];s+=iv;
+  if(iv>=8)N.push([iv,b.n+' '+(st.ice==='none'?'uống nóng':st.ice==='xay'?'xay đá':'nhiều đá')+' là chuẩn']);
+  else if(iv<=-6)N.push([iv,b.n+(st.ice==='none'?' ít khi uống nóng':st.ice==='xay'?' không hợp xay đá':' không nên nhiều đá')]);
+  // độ hợp từng thứ
+  [...st.adds,...st.creams].forEach(id=>{const v=PAIR[b.id][PK.indexOf(id)];s+=v;
+    if(v>=8)N.push([v,nm(id)+' rất hợp với '+b.n.toLowerCase()]);else if(v<=-8)N.push([v,nm(id)+' không hợp với '+b.n.toLowerCase()])});
+  // chanh với sữa, kem: dễ vón
+  const sour=b.id==='chanh'||A('latchanh'),dairy=A('suatuoi')||A('suadac')||st.creams.length;
+  if(sour&&dairy&&b.g==='tra'){s-=10;N.push([-10,'Chanh gặp sữa hoặc kem dễ bị vón'])}
+  // quá nhiều thứ
+  const n=st.adds.length+st.creams.length;
+  if(n>4){const d=(n-4)*6;s-=d;N.push([-d,'Quá nhiều thứ, lấn mất vị chính'])}
+  if(st.creams.length>2){s-=8;N.push([-8,'Ba tầng kem trở lên thì quá béo'])}
+  // khớp công thức kinh điển
+  const sig=SIGS.find(g=>g.f(b.id,A,C,st))||null;
+  if(sig){s+=15;N.unshift([15,'Đúng công thức '+sig.n])}
+  return {s:Math.max(5,Math.min(100,Math.round(s))),sig,N};
+}
+const rank=s=>s>=90?'Tuyệt hảo':s>=75?'Ngon':s>=60?'Ổn':s>=40?'Tạm được':'Hơi lạ';
+const stars=s=>{const k=Math.max(1,Math.round(s/20));return '★'.repeat(k)+'☆'.repeat(5-k)};
+
+const $=i=>document.getElementById(i);
+const blank=()=>({base:null,creams:[],adds:[],sugar:50,ice:'nhieu',stirred:false});
+let S=blank(),saved=[],hist=[];
+const LS='quay-pha-che-v1';
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const has=id=>S.adds.includes(id);
+const base=()=>BASES.find(b=>b.id===S.base);
+
+function chip(o,pressed,act){return `<button class="chip" data-a="${act}" data-id="${o.id}" aria-pressed="${pressed}"><span class="sw" style="--c:${o.c}"></span>${o.n}</button>`}
+function renderOptions(){
+  $('g-tra').innerHTML=BASES.filter(b=>b.g==='tra').map(b=>chip(b,S.base===b.id,'base')).join('');
+  $('g-cafe').innerHTML=BASES.filter(b=>b.g==='cafe').map(b=>chip(b,S.base===b.id,'base')).join('');
+  $('g-kem').innerHTML=CREAMS.map(c=>chip(c,S.creams.includes(c.id),'cream')).join('');
+  $('g-add').innerHTML=ADDS.map(c=>chip(c,has(c.id),'add')).join('');
+  $('g-sugar').innerHTML=SUGAR.map(v=>`<button class="chip" data-a="sugar" data-id="${v}" aria-pressed="${S.sugar===v}">${v}%</button>`).join('');
+  $('g-ice').innerHTML=ICE.map(o=>`<button class="chip" data-a="ice" data-id="${o.id}" aria-pressed="${S.ice===o.id}">${o.n}</button>`).join('');
+}
+
+/* ----- cup drawing ----- */
+function layers(st){
+  const b=BASES.find(x=>x.id===st.base),L=[],frost=st.ice==='xay';
+  const cond=st.adds.includes('suadac'),milk=st.adds.includes('suatuoi');
+  let y=0;const top=b||cond||milk?(frost?84:78):0;
+  if(!b&&!cond&&!milk)return {L,top};
+  if(st.stirred||frost){
+    let c=b?b.c:'#f6eee2';
+    if(b&&milk)c=mix(c,'#f6eee2',.38);
+    if(b&&cond)c=mix(c,'#efdcb6',.28);
+    if(st.adds.includes('matong'))c=mix(c,'#e9a92a',.12);
+    if(frost)c=mix(c,'#ffffff',.18);
+    L.push({k:'liq',b:0,h:top,c,frost});
+  }else{
+    if(cond){L.push({k:'cond',b:0,h:9,c:'#f2e2c2'});y=9}
+    if(milk){const h=b?22:top-y;L.push({k:'milk',b:y,h,c:'#f8f2e8',soft:1});y+=h}
+    if(b){L.push({k:'liq',b:y,h:top-y,c:b.c,soft:milk});
+      if(b.crema)L.push({k:'crema',b:top-4,h:4,c:b.crema});
+      if(b.foam)L.push({k:'foam',b:top-9,h:9,c:b.foam,cream:1});}
+    else if(cond&&!milk){L[0].h=top}
+  }
+  let t=top;
+  st.creams.filter(c=>c!=='whip').forEach(id=>{const c=CREAMS.find(x=>x.id===id);L.push({k:'cr-'+id,b:t,h:8,c:c.c,cream:1});t+=8});
+  return {L,top:Math.min(t,97)};
+}
+function drawCup(){
+  const g=$('glass'),{L,top}=layers(S);
+  const keys=new Set(L.map(l=>l.k));
+  g.querySelectorAll('.ly').forEach(el=>{if(!keys.has(el.dataset.k)){el.style.height='0%';el.dataset.dead=1;setTimeout(()=>el.dataset.dead&&el.remove(),700)}});
+  L.forEach((l,i)=>{
+    let el=g.querySelector(`.ly[data-k="${l.k}"]`);
+    if(!el){el=document.createElement('div');el.className='ly';el.dataset.k=l.k;el.style.bottom=l.b+'%';el.style.height='0%';g.appendChild(el)}
+    delete el.dataset.dead;
+    el.style.zIndex=1;
+    el.classList.toggle('frost',!!l.frost);el.classList.toggle('soft',!!l.soft);el.classList.toggle('cream',!!l.cream);
+    el.style.backgroundColor=l.c;
+    requestAnimationFrame(()=>{el.style.bottom=l.b+'%';el.style.height=l.h+'%'});
+  });
+  // bits
+  g.querySelectorAll('.ice,.bit,.honey').forEach(e=>e.remove());
+  const add=(cls,css)=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,css);g.appendChild(d);return d};
+  const liqTop=top- S.creams.filter(c=>c!=='whip').length*8;
+  if(L.length&&(S.ice==='it'||S.ice==='nhieu')){
+    const n=S.ice==='it'?3:7,spots=[[22,6],[52,3],[38,15],[64,16],[18,25],[46,28],[70,30]];
+    for(let i=0;i<n;i++){const[x,dy]=spots[i];add('ice',{left:x+'%',bottom:`calc(${liqTop-dy}% - 40px)`,transform:`rotate(${(i*37)%40-20}deg)`})}
+  }
+  if(has('tranchau'))for(let i=0;i<16;i++)add('bit pearl',{left:(16+(i*13)%66)+'%',bottom:(2+(i%3)*5+(i%2)*2)+'%'});
+  if(has('thach'))for(let i=0;i<8;i++)add('bit jelly',{left:(20+(i*17)%58)+'%',bottom:(3+(i%2)*7+(has('tranchau')?12:0))+'%',transform:`rotate(${i*23}deg)`});
+  if(has('daomieng'))for(let i=0;i<4;i++)add('bit peach',{left:(20+i*16)+'%',bottom:(30+(i%2)*14)+'%',transform:`rotate(${i*40-50}deg)`});
+  if(has('latchanh'))add('bit lemon',{left:'14%',bottom:(liqTop-28)+'%'});
+  if(has('matong')&&!S.stirred&&S.ice!=='xay')add('honey',{bottom:(liqTop-14)+'%',transform:'rotate(-3deg)'});
+  if(has('botcacao')){const ct=S.creams.includes('whip')?null:top;if(ct)for(let i=0;i<26;i++)add('bit dust',{left:(12+(i*29)%76)+'%',bottom:`calc(${ct}% - ${(i*7)%9+3}px)`})}
+  // dome, straw, steam
+  const whip=S.creams.includes('whip');
+  $('dome').style.height=whip?'64px':'0';
+  $('dome').style.backgroundImage=whip&&has('botcacao')?'radial-gradient(#5a2e18 1.5px,transparent 2px),radial-gradient(circle at 40% 30%,#fff,#f4ece0)':'';
+  $('dome').style.backgroundSize=whip&&has('botcacao')?'11px 9px,auto':'';
+  const st=$('straw');st.style.opacity=L.length&&S.ice!=='none'?1:0;st.classList.toggle('fat',has('tranchau')||has('thach')||S.ice==='xay');
+  $('steam').hidden=!(L.length&&S.ice==='none');
+  $('hint').hidden=!!L.length;
+}
+
+/* ----- name, recipe, flavor ----- */
+function nameOf(st){
+  const b=BASES.find(x=>x.id===st.base),A=id=>st.adds.includes(id);
+  let n=b?b.n:(A('suatuoi')||A('suadac')?'Sữa':'Ly của bạn');
+  if(b&&b.id==='den'&&A('suadac'))n=A('suatuoi')?'Bạc xỉu':'Cà phê sữa';
+  if(b&&b.g==='tra'&&(A('suatuoi')||A('suadac'))&&!/sữa/.test(n))n+=' sữa';
+  const parts=[];
+  if(A('tranchau'))parts.push('trân châu');
+  if(A('thach'))parts.push('thạch');
+  if(A('daomieng')&&b?.id!=='dao')parts.push('đào');
+  if(A('matong'))parts.push('mật ong');
+  if(parts.length)n+=' '+parts.join(' ');
+  const cr=st.creams.map(id=>CREAMS.find(c=>c.id===id).n.replace('Kem ','kem '));
+  if(cr.length)n+=' '+cr.join(' & ');
+  if(st.ice==='xay')n+=' đá xay';else if(st.ice==='none')n+=' nóng';else if(b&&b.g==='cafe'&&!cr.length)n+=' đá';
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function flavor(st){
+  const b=BASES.find(x=>x.id===st.base)||{bit:0,caf:0,fr:0},A=id=>st.adds.includes(id),nc=st.creams.length;
+  const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+  return [
+   ['Ngọt','#ff7a3d',cl(st.sugar*.55+(A('suadac')?28:0)+(A('matong')?14:0)+nc*7+(b.sw||0)+(A('daomieng')?6:0))],
+   ['Đắng','#5a3222',cl(b.bit-(A('suatuoi')?20:0)-(A('suadac')?15:0)-nc*6-st.sugar*.12)],
+   ['Béo','#d9a86c',cl((b.cr||0)+(A('suatuoi')?28:0)+(A('suadac')?22:0)+nc*16)],
+   ['Thanh mát','#58b8c9',cl(b.fr*.6+({none:-15,it:10,nhieu:22,xay:32}[st.ice])+(A('latchanh')?14:0)+(A('daomieng')?8:0)-nc*5)],
+   ['Caffeine','#8c4a2b',cl(b.caf)]
+  ];
+}
+function recipe(st){
+  const b=BASES.find(x=>x.id===st.base),out=[];
+  if(b)out.push(b.n);
+  st.adds.forEach(id=>out.push(ADDS.find(a=>a.id===id).n.toLowerCase()));
+  st.creams.forEach(id=>out.push(CREAMS.find(c=>c.id===id).n.toLowerCase()));
+  if(!out.length)return 'Chưa có gì trong ly.';
+  out.push('đường '+st.sugar+'%',ICE.find(i=>i.id===st.ice).n.toLowerCase());
+  return out.join(' · ')+(st.stirred?' · đã khuấy':'');
+}
+function renderTicket(){
+  $('dname').textContent=nameOf(S);
+  $('drecipe').textContent=recipe(S);
+  $('flav').innerHTML=flavor(S).map(([n,c,v])=>`<span>${n}</span><div class="t"><b style="--c:${c};width:${v}%"></b></div><span>${v}</span>`).join('');
+  const empty=!S.base&&!S.adds.length&&!S.creams.length;
+  $('save').disabled=empty;$('stir').disabled=empty||S.stirred||S.ice==='xay';$('undo').disabled=!hist.length;
+}
+function miniGrad(st){
+  const {L}=layers(st);if(!L.length)return '#ddd';
+  return `linear-gradient(to top,${L.map(l=>`${l.c} ${l.b}% ${l.b+l.h}%`).join(',')},transparent ${Math.max(...L.map(l=>l.b+l.h))}%)`;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderSaved(){
+  $('cnt').textContent=saved.length?saved.length+' ly':'';
+  $('saved').innerHTML=saved.length?saved.map((d,i)=>`<div class="card"><button class="open" data-i="${i}" title="Pha lại ly này"><span class="mini" style="--g:${miniGrad(d.s)}"></span><b>${esc(d.n)}<span class="pt">${score(d.s)?.s??0} điểm</span></b></button><button class="x" data-del="${i}" aria-label="Xóa ${esc(d.n)}">×</button></div>`).join('')
+   :'<p class="sub" style="margin:0">Chưa có ly nào. Pha xong một ly ưng ý thì bấm “Lưu vào menu”.</p>';
+}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({S,saved,found}))}catch(e){}}
+let found=[];
+function renderScore(){
+  const r=score(S),bd=$('badge');
+  bd.hidden=!r;
+  if(r){$('bs').textContent=r.s;$('bst').textContent=stars(r.s);$('br').textContent=r.sig?r.sig.n:rank(r.s);bd.classList.toggle('sig',!!r.sig);
+    if(r.sig&&!found.includes(r.sig.n)){found.push(r.sig.n);toast('Mở khóa công thức: '+r.sig.n)}}
+  $('sc').innerHTML=!r?'<p class="sub">Chọn nguyên liệu để bắt đầu chấm điểm.</p>':
+   `<div class="big"><b>${r.s}</b><p><strong>${rank(r.s)}</strong><br><span>${stars(r.s)}</span></p></div>`+
+   `<ul class="notes">${r.N.map(([v,t])=>`<li class="${v>=0?'up':'dn'}"><i>${v>=0?'+':''}${v}</i>${esc(t)}</li>`).join('')||'<li>Không có gì đặc biệt — ly khá cân bằng.</li>'}</ul>`;
+  $('sigcnt').textContent=found.length+'/'+SIGS.length+' món';
+  $('sigs').innerHTML=SIGS.map((g,i)=>`<div class="sigc${found.includes(g.n)?' got':''}"><b>${found.includes(g.n)?'✓ ':''}${g.n}</b><span>${g.d}</span><button data-try="${i}">Thử pha</button></div>`).join('');
+  $('t-diem').querySelector('i').textContent=r?r.s:'';
+}
+$('badge').onclick=()=>{tab='diem';renderTabs()};
+$('srcs').innerHTML=SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ');
+let tab='tra';
+function renderTabs(){
+  const b=base(),cnt={tra:b?.g==='tra'?1:0,cafe:b?.g==='cafe'?1:0,kem:S.creams.length,add:S.adds.length,ice:0,menu:saved.length};
+  document.querySelectorAll('.tab').forEach(t=>{const k=t.dataset.tab;t.setAttribute('aria-selected',k===tab);t.querySelector('i').textContent=cnt[k]||''});
+  document.querySelectorAll('.grp').forEach(g=>g.hidden=g.dataset.pane!==tab);
+}
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;tab=t.dataset.tab;renderTabs();try{localStorage.setItem(LS+'-tab',tab)}catch(e){}});
+try{tab=localStorage.getItem(LS+'-tab')||'tra'}catch(e){}
+function fit(){const sc=$('scene'),k=Math.max(.45,Math.min(1.15,(sc.clientHeight-100)/300,(sc.clientWidth-16)/240));$('cup').style.setProperty('--k',k.toFixed(3))}
+const fitObs=new ResizeObserver(fit);fitObs.observe($('scene'));
+function render(){renderOptions();renderScore();renderTabs();drawCup();renderTicket();renderSaved();persist()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+function change(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();render()}
+
+$('bar').addEventListener('click',e=>{
+  const o=e.target.closest('[data-del]');if(o){const i=+o.dataset.del;const n=saved[i].n;saved.splice(i,1);render();toast('Đã xóa “'+n+'”');return}
+  const op=e.target.closest('.open');if(op){change(()=>{S=JSON.parse(JSON.stringify(saved[+op.dataset.i].s))});toast('Đã pha lại '+saved[+op.dataset.i].n);return}
+  const tr=e.target.closest('[data-try]');if(tr){const g=SIGS[+tr.dataset.try];change(()=>{S=Object.assign(blank(),JSON.parse(JSON.stringify(g.p)))});return}
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  change(()=>{
+    S.stirred=false;
+    if(a==='base')S.base=S.base===id?null:id;
+    if(a==='cream')S.creams=S.creams.includes(id)?S.creams.filter(x=>x!==id):[...S.creams,id];
+    if(a==='add')S.adds=has(id)?S.adds.filter(x=>x!==id):[...S.adds,id];
+    if(a==='sugar')S.sugar=+id;
+    if(a==='ice')S.ice=id;
+  });
+});
+$('stir').onclick=()=>change(()=>{S.stirred=true});
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());render()};
+$('reset').onclick=()=>change(()=>{S=blank()});
+$('save').onclick=()=>{const n=nameOf(S);saved.unshift({n,s:JSON.parse(JSON.stringify(S))});render();toast('Đã lưu “'+n+'” vào menu')};
+$('rand').onclick=()=>change(()=>{
+  const p=a=>a[Math.floor(Math.random()*a.length)],pick=(a,k)=>a.filter(()=>Math.random()<k).map(x=>x.id);
+  const b=p(BASES);let adds=pick(ADDS,.22);
+  if(b.g==='cafe')adds=adds.filter(x=>x!=='latchanh'&&x!=='daomieng');
+  S={base:b.id,creams:pick(CREAMS,.2).slice(0,2),adds,sugar:p(SUGAR),ice:p(ICE).id,stirred:false};
+});
+
+const h=window.claude?.hot;
+h?.snapshot(()=>({S,saved,found}));
+function start(d){
+  let data=d&&d.S?d:null;
+  if(!data){try{data=JSON.parse(localStorage.getItem(LS))}catch(e){}}
+  if(data&&Array.isArray(data.found))found=data.found;
+  if(data&&data.S){S=Object.assign(blank(),data.S);saved=Array.isArray(data.saved)?data.saved:[]}
+  else{S={base:'den',creams:['muoi'],adds:['suadac'],sugar:30,ice:'nhieu',stirred:false};
+    saved=[{n:'Trà đào kem whipping đá xay',s:{base:'dao',creams:['whip'],adds:['daomieng'],sugar:50,ice:'xay',stirred:false}},
+           {n:'Hồng trà sữa trân châu',s:{base:'hong',creams:[],adds:['suatuoi','tranchau'],sugar:70,ice:'it',stirred:true}}];}
+  render();
+}
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
